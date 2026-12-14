@@ -17,16 +17,15 @@ local function jdtls_java_home()
 end
 
 local function bundles()
-  local jars = vim.fn.glob(
-    mason .. "/share/java-debug-adapter/com.microsoft.java.debug.plugin-*.jar",
-    true,
-    true
-  )
+  local jars = vim.fn.glob(mason .. "/share/java-debug-adapter/com.microsoft.java.debug.plugin-*.jar", true, true)
   vim.list_extend(jars, vim.fn.glob(mason .. "/share/java-test/*.jar", true, true))
-  return vim.tbl_filter(function(jar)
-    return not jar:match("com%.microsoft%.java%.test%.runner%-jar%-with%-dependencies")
-      and not jar:match("jacocoagent")
-  end, jars)
+  return vim.tbl_filter(
+    function(jar)
+      return not jar:match("com%.microsoft%.java%.test%.runner%-jar%-with%-dependencies")
+        and not jar:match("jacocoagent")
+    end,
+    jars
+  )
 end
 
 local function runtimes()
