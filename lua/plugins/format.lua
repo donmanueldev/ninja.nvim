@@ -15,9 +15,7 @@ return {
     keys = {
       {
         "<leader>cf",
-        function()
-          require("conform").format({ async = true, lsp_format = "fallback" })
-        end,
+        function() require("conform").format({ async = true, lsp_format = "fallback" }) end,
         mode = { "n", "x" },
         desc = "Formatear",
       },
@@ -79,7 +77,7 @@ return {
 
   {
     "mfussenegger/nvim-lint",
-    event = { "BufReadPost", "BufWritePost" },
+    event = { "FileType", "BufWritePost" },
     config = function()
       local lint = require("lint")
       -- JS/TS los cubre el servidor de ESLint. Estos solo corren si la herramienta existe.
@@ -88,6 +86,7 @@ return {
         kotlin = { "ktlint" },
         swift = { "swiftlint" },
         php = { "phpstan" },
+        dockerfile = { "hadolint" },
       }
 
       local function has_tool(name)
@@ -106,11 +105,10 @@ return {
         end
       end
 
-      vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost" }, {
+      vim.api.nvim_create_autocmd({ "FileType", "BufWritePost" }, {
         group = vim.api.nvim_create_augroup("user_lint", { clear = true }),
         callback = run,
       })
-      run()
     end,
   },
 }

@@ -1,4 +1,5 @@
--- Servidores LSP. Mason los instala; sourcekit (Swift) viene con Xcode y jdtls (Java) lo arranca java.lua.
+-- Servidores LSP. Mason los instala; sourcekit (Swift) viene con Xcode, jdtls (Java) lo arranca java.lua
+-- y rust-analyzer lo arranca rustaceanvim.
 local servers = {
   -- JavaScript, TypeScript, React y React Native
   vtsls = {
@@ -18,7 +19,11 @@ local servers = {
   -- Web
   html = { filetypes = { "html", "blade" } },
   cssls = {},
-  tailwindcss = {},
+  tailwindcss = {
+    settings = {
+      tailwindCSS = { classFunctions = { "cn", "cva", "clsx", "tw" } },
+    },
+  },
   emmet_language_server = {
     filetypes = { "html", "blade", "css", "scss", "javascriptreact", "typescriptreact" },
   },
@@ -28,19 +33,18 @@ local servers = {
     settings = {
       json = { validate = { enable = true } },
     },
-    before_init = function(_, config)
-      config.settings.json.schemas = require("schemastore").json.schemas()
-    end,
+    before_init = function(_, config) config.settings.json.schemas = require("schemastore").json.schemas() end,
   },
   yamlls = {
     settings = {
       yaml = { schemaStore = { enable = false, url = "" } },
     },
-    before_init = function(_, config)
-      config.settings.yaml.schemas = require("schemastore").yaml.schemas()
-    end,
+    before_init = function(_, config) config.settings.yaml.schemas = require("schemastore").yaml.schemas() end,
   },
   taplo = {},
+  dockerls = {},
+  docker_compose_language_service = {},
+  bashls = {},
 
   -- PHP y Laravel
   intelephense = {
@@ -49,7 +53,8 @@ local servers = {
       intelephense = { files = { maxSize = 5000000 } },
     },
   },
-  laravel_ls = {}, -- rutas, vistas, config y .env; solo se activa si hay un archivo artisan
+  -- Rutas, vistas, config y .env. Sin un archivo artisan arranca sin raíz y se cae.
+  laravel_ls = { workspace_required = true },
 
   -- Go
   gopls = {
@@ -61,13 +66,6 @@ local servers = {
         analyses = { unusedparams = true, unusedwrite = true, shadow = true },
         hints = { parameterNames = true, assignVariableTypes = true },
       },
-    },
-  },
-
-  -- Rust
-  rust_analyzer = {
-    settings = {
-      ["rust-analyzer"] = { check = { command = "clippy" } },
     },
   },
 
@@ -83,16 +81,13 @@ local servers = {
 }
 
 local function on_attach(ev)
-  local function map(mode, lhs, rhs, desc)
-    vim.keymap.set(mode, lhs, rhs, { buffer = ev.buf, desc = desc, nowait = true })
-  end
+  local function map(mode, lhs, rhs, desc) vim.keymap.set(mode, lhs, rhs, { buffer = ev.buf, desc = desc }) end
 
   map("n", "gd", function() Snacks.picker.lsp_definitions() end, "Ir a la definición")
   map("n", "gD", vim.lsp.buf.declaration, "Ir a la declaración")
-  map("n", "gr", function() Snacks.picker.lsp_references() end, "Ver referencias")
-  map("n", "gi", function() Snacks.picker.lsp_implementations() end, "Ir a la implementación")
-  map("n", "gy", function() Snacks.picker.lsp_type_definitions() end, "Ir al tipo")
-  map("n", "K", vim.lsp.buf.hover, "Documentación")
+  map("n", "grr", function() Snacks.picker.lsp_references() end, "Ver referencias")
+  map("n", "gri", function() Snacks.picker.lsp_implementations() end, "Ir a la implementación")
+  map("n", "grt", function() Snacks.picker.lsp_type_definitions() end, "Ir al tipo")
   map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "Acciones de código")
   map("n", "<leader>cr", vim.lsp.buf.rename, "Renombrar símbolo")
   map("n", "<F2>", vim.lsp.buf.rename, "Renombrar símbolo")
@@ -106,6 +101,23 @@ return {
   { "b0o/SchemaStore.nvim" },
 
   {
+    "mrcjkb/rustaceanvim",
+    lazy = false,
+    init = function()
+      vim.g.rustaceanvim = function()
+        return {
+          server = {
+            capabilities = require("blink.cmp").get_lsp_capabilities(),
+            default_settings = {
+              ["rust-analyzer"] = { check = { command = "clippy" } },
+            },
+          },
+        }
+      end
+    end,
+  },
+
+  {
     "mason-org/mason.nvim",
     lazy = false,
     opts = {},
@@ -116,17 +128,46 @@ return {
     lazy = false,
     dependencies = { "mason-org/mason.nvim" },
     opts = {
+      run_on_start = not vim.env.CI,
       ensure_installed = {
         -- LSP
-        "vtsls", "eslint-lsp", "html-lsp", "css-lsp", "tailwindcss-language-server", "emmet-language-server",
-        "json-lsp", "yaml-language-server", "taplo", "intelephense", "laravel-ls", "gopls", "rust-analyzer", "kotlin-lsp", "lua-language-server",
+        "vtsls",
+        "eslint-lsp",
+        "html-lsp",
+        "css-lsp",
+        "tailwindcss-language-server",
+        "emmet-language-server",
+        "json-lsp",
+        "yaml-language-server",
+        "taplo",
+        "dockerfile-language-server",
+        "docker-compose-language-service",
+        "bash-language-server",
+        "intelephense",
+        "laravel-ls",
+        "gopls",
+        "rust-analyzer",
+        "kotlin-lsp",
+        "lua-language-server",
         "jdtls",
         -- Formato
-        "prettierd", "stylua", "goimports", "gofumpt", "pint", "blade-formatter", "ktlint",
+        "prettierd",
+        "stylua",
+        "goimports",
+        "gofumpt",
+        "pint",
+        "blade-formatter",
+        "ktlint",
         -- Lint
         "golangci-lint",
+        "hadolint",
         -- Debug
-        "js-debug-adapter", "php-debug-adapter", "delve", "java-debug-adapter", "java-test", "kotlin-debug-adapter",
+        "js-debug-adapter",
+        "php-debug-adapter",
+        "delve",
+        "java-debug-adapter",
+        "java-test",
+        "kotlin-debug-adapter",
       },
     },
   },

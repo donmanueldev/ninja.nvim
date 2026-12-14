@@ -1,15 +1,16 @@
 -- Modo claro/oscuro: sigue a macOS, salvo que lo cambies a mano con <leader>ut.
 local M = {}
 
-local POLL_MS = 3000
+local READ_STYLE = { "defaults", "read", "-g", "AppleInterfaceStyle" }
 local follow_system = true
+
+local function mode_from(out) return (out.stdout or ""):match("Dark") and "dark" or "light" end
 
 local function read_system_sync()
   if vim.fn.has("mac") == 0 then
     return "dark"
   end
-  local out = vim.system({ "defaults", "read", "-g", "AppleInterfaceStyle" }, { text = true }):wait()
-  return (out.stdout or ""):match("Dark") and "dark" or "light"
+  return mode_from(vim.system(READ_STYLE, { text = true }):wait())
 end
 
 function M.set(mode)
@@ -30,19 +31,15 @@ function M.auto()
   vim.notify("Tema: sigue a macOS (" .. vim.o.background .. ")", vim.log.levels.INFO)
 end
 
-local function start_polling()
-  local timer = vim.uv.new_timer()
-  timer:start(POLL_MS, POLL_MS, function()
-    if not follow_system then
-      return
-    end
-    vim.system({ "defaults", "read", "-g", "AppleInterfaceStyle" }, { text = true }, function(out)
-      local mode = (out.stdout or ""):match("Dark") and "dark" or "light"
-      vim.schedule(function()
-        if follow_system then
-          M.set(mode)
-        end
-      end)
+local function sync_with_system()
+  if not follow_system then
+    return
+  end
+  vim.system(READ_STYLE, { text = true }, function(out)
+    vim.schedule(function()
+      if follow_system then
+        M.set(mode_from(out))
+      end
     end)
   end)
 end
@@ -51,7 +48,10 @@ function M.setup()
   -- Fijarlo antes de cargar plugins evita el parpadeo y que el terminal lo sobrescriba.
   vim.o.background = read_system_sync()
   if vim.fn.has("mac") == 1 then
-    start_polling()
+    vim.api.nvim_create_autocmd({ "FocusGained", "VimResume" }, {
+      group = vim.api.nvim_create_augroup("user_theme", { clear = true }),
+      callback = sync_with_system,
+    })
   end
   vim.api.nvim_create_user_command("ThemeToggle", M.toggle, { desc = "Alternar claro/oscuro" })
   vim.api.nvim_create_user_command("ThemeAuto", M.auto, { desc = "Seguir el modo de macOS" })

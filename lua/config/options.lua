@@ -55,6 +55,8 @@ vim.filetype.add({
     [".*%.blade%.php"] = "blade",
     ["%.env%..*"] = "sh",
     ["tsconfig.*%.json"] = "jsonc",
+    ["docker%-compose.*%.ya?ml"] = "yaml.docker-compose",
+    ["compose.*%.ya?ml"] = "yaml.docker-compose",
   },
 })
 

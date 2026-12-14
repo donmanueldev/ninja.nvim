@@ -1,6 +1,6 @@
 # NinjaNvim
 
-Configuración de Neovim 0.12+ escrita en Lua para macOS. Sustituye a VS Code en JavaScript, TypeScript, React, React Native, Laravel, PHP, Blade, Java, Go, Rust, Swift, Kotlin, CSS, Tailwind, JSON y TOML.
+Configuración de Neovim 0.12+ escrita en Lua para macOS. Sustituye a VS Code en JavaScript, TypeScript, React, React Native, Laravel, PHP, Blade, Java, Go, Rust, Swift, Kotlin, CSS, Tailwind, PostgreSQL, Docker, Bash, JSON y TOML.
 
 ## Instalación
 
@@ -20,6 +20,7 @@ También necesitas:
 - `rustfmt` y `clippy`, para formatear y analizar Rust: `rustup component add rustfmt clippy`.
 - JDK 25, solo para el servidor de Java. Tus proyectos pueden compilar con otra versión.
 - Xdebug, solo para depurar PHP: `pecl install xdebug`.
+- `psql`, para el cliente de PostgreSQL: `brew install libpq && brew link --force libpq`.
 
 ## Atajos
 
@@ -35,15 +36,15 @@ El leader es `Espacio`. Pulsa `Espacio` y espera para ver el menú con todas las
 | `Ctrl-s` / `Espacio w` | Guardar |
 | `Espacio q` | Cerrar ventana |
 | `Ctrl-/` | Comentar |
-| `Ctrl-n` | Multicursor en la siguiente coincidencia |
-| `Ctrl-\` / `Espacio t` | Terminal |
+| `Ctrl-n` | Multicursor en la siguiente coincidencia (`Ctrl-x` la salta, `Esc` sale) |
+| `Ctrl-\` | Terminal |
 | `jk` | Salir de modo inserción |
 
 ### Buffers y ventanas
 
 | Atajo | Acción |
 | --- | --- |
-| `Tab` / `Shift-Tab` | Buffer siguiente / anterior |
+| `Shift-l` / `Shift-h` | Buffer siguiente / anterior |
 | `Espacio bd` / `Espacio bo` | Cerrar buffer / cerrar los demás |
 | `Espacio sv` / `Espacio sh` | Dividir en vertical / horizontal |
 | `Ctrl-h` `j` `k` `l` | Moverse entre ventanas |
@@ -55,15 +56,39 @@ El leader es `Espacio`. Pulsa `Espacio` y espera para ver el menú con todas las
 
 | Atajo | Acción |
 | --- | --- |
-| `gd` / `gr` / `gi` / `gy` | Definición / referencias / implementación / tipo |
+| `gd` / `grr` / `gri` / `grt` | Definición / referencias / implementación / tipo |
+| `grn` / `gra` | Renombrar / acciones de código (nativos de Neovim) |
 | `K` | Documentación |
 | `Espacio ca` | Acciones de código |
 | `Espacio cr` / `F2` | Renombrar |
 | `Espacio cf` | Formatear |
 | `Espacio cx` / `Espacio cX` | Problemas del archivo / del proyecto |
 | `]d` / `[d` | Problema siguiente / anterior |
+| `Espacio fs` / `Espacio fS` | Buscar y reemplazar en el proyecto / en el archivo |
 
 Al guardar se aplican los arreglos de ESLint y el formateador del lenguaje. `Espacio uf` lo apaga o lo enciende.
+
+### Tests
+
+| Atajo | Acción |
+| --- | --- |
+| `Espacio tr` | Test más cercano |
+| `Espacio tt` / `Espacio tT` | Tests del archivo / todos |
+| `Espacio tl` | Repetir el último |
+| `Espacio td` | Depurar el test más cercano |
+| `Espacio tw` | Volver a correr el archivo al guardar |
+| `Espacio ts` / `Espacio to` | Panel de tests / salida |
+| `]t` / `[t` | Test fallido siguiente / anterior |
+
+Funciona con Pest, PHPUnit, Vitest, Jest, Go y Rust.
+
+### Base de datos y sesiones
+
+| Atajo | Acción |
+| --- | --- |
+| `Espacio D` | Panel de base de datos (añade una conexión con `A`, p. ej. `postgresql://user:pass@localhost:5432/app`) |
+| `Espacio Sr` / `Espacio Sl` | Restaurar la sesión de esta carpeta y rama / la última |
+| `Espacio Ss` | Elegir sesión |
 
 ### Claude
 
@@ -114,7 +139,9 @@ El tema es Catppuccin y sigue el modo claro u oscuro de macOS. `Espacio ut` lo c
 ```text
 init.lua
 lua/config/    opciones, atajos, autocmds, tema y worktrees
-lua/plugins/   ui, snacks, git, editor, completion, lsp, format, java, dap, ai
+lua/plugins/   ui, snacks, git, editor, completion, lsp, format, test, database, java, dap, ai
 ```
 
 Para añadir un servidor de lenguaje, agrégalo a `servers` y a `ensure_installed` en `lua/plugins/lsp.lua`.
+
+`./scripts/smoke.sh` arranca Neovim sin interfaz y falla si hay errores. Corre también en CI.
