@@ -1,8 +1,6 @@
 -- Un solo plugin para selector, árbol de archivos, terminal, lazygit, notificaciones y dashboard.
 local function pick(source, opts)
-  return function()
-    Snacks.picker[source](opts)
-  end
+  return function() Snacks.picker[source](opts) end
 end
 
 return {
@@ -29,6 +27,8 @@ return {
           { icon = "\u{f15b} ", key = "f", desc = "Buscar archivo", action = ":lua Snacks.picker.files()" },
           { icon = "\u{f002} ", key = "g", desc = "Buscar texto", action = ":lua Snacks.picker.grep()" },
           { icon = "\u{f017} ", key = "r", desc = "Recientes", action = ":lua Snacks.picker.recent()" },
+          { icon = "\u{f0c7} ", key = "s", desc = "Restaurar sesión", action = ":lua require('persistence').load()" },
+          { icon = "\u{f1c0} ", key = "d", desc = "Base de datos", action = ":DBUIToggle" },
           { icon = "\u{f07b} ", key = "e", desc = "Árbol de archivos", action = ":lua Snacks.explorer()" },
           { icon = "\u{e725} ", key = "G", desc = "Lazygit", action = ":lua Snacks.lazygit()" },
           { icon = "󰒲 ", key = "L", desc = "Plugins", action = ":Lazy" },
@@ -88,7 +88,6 @@ return {
 
     -- Ventanas y terminal
     { "<leader>sm", function() Snacks.zen.zoom() end, desc = "Maximizar ventana" },
-    { "<leader>t", function() Snacks.terminal() end, desc = "Terminal" },
     { "<C-\\>", function() Snacks.terminal() end, mode = { "n", "t" }, desc = "Terminal" },
 
     -- Diagnósticos

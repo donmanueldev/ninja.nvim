@@ -10,7 +10,6 @@ map("n", "<leader>Q", "<Cmd>quitall<CR>", { desc = "Salir de Neovim" })
 map("n", "<Esc>", "<Cmd>nohlsearch<CR>", { desc = "Limpiar búsqueda" })
 
 -- Edición
-map("n", "<C-a>", "ggVG", { desc = "Seleccionar todo" })
 map("x", "J", ":move '>+1<CR>gv=gv", { silent = true, desc = "Mover selección abajo" })
 map("x", "K", ":move '<-2<CR>gv=gv", { silent = true, desc = "Mover selección arriba" })
 map("x", "<", "<gv", { desc = "Quitar sangría" })
@@ -43,12 +42,8 @@ map("n", "<S-Right>", "<Cmd>vertical resize +4<CR>", { desc = "Más ancha" })
 map("t", "<C-q>", "<C-\\><C-n>", { desc = "Terminal: modo normal" })
 
 -- Tema
-map("n", "<leader>ut", function()
-  require("config.theme").toggle()
-end, { desc = "Alternar claro/oscuro" })
-map("n", "<leader>uT", function()
-  require("config.theme").auto()
-end, { desc = "Tema: seguir a macOS" })
+map("n", "<leader>ut", function() require("config.theme").toggle() end, { desc = "Alternar claro/oscuro" })
+map("n", "<leader>uT", function() require("config.theme").auto() end, { desc = "Tema: seguir a macOS" })
 
 -- Herramientas
 map("n", "<leader>L", "<Cmd>Lazy<CR>", { desc = "Plugins (Lazy)" })

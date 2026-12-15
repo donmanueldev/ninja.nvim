@@ -6,15 +6,9 @@ return {
       current_line_blame_opts = { delay = 300 },
       on_attach = function(buf)
         local gs = require("gitsigns")
-        local function map(mode, lhs, rhs, desc)
-          vim.keymap.set(mode, lhs, rhs, { buffer = buf, desc = desc })
-        end
-        map("n", "]h", function()
-          gs.nav_hunk("next")
-        end, "Siguiente cambio")
-        map("n", "[h", function()
-          gs.nav_hunk("prev")
-        end, "Cambio anterior")
+        local function map(mode, lhs, rhs, desc) vim.keymap.set(mode, lhs, rhs, { buffer = buf, desc = desc }) end
+        map("n", "]h", function() gs.nav_hunk("next") end, "Siguiente cambio")
+        map("n", "[h", function() gs.nav_hunk("prev") end, "Cambio anterior")
         map("n", "<leader>gp", gs.preview_hunk, "Ver cambio")
         map({ "n", "x" }, "<leader>ga", function()
           if vim.fn.mode() == "n" then
@@ -31,9 +25,7 @@ return {
           end
         end, "Descartar cambio")
         map("n", "<leader>gA", gs.stage_buffer, "Stage del archivo")
-        map("n", "<leader>gb", function()
-          gs.blame_line({ full = true })
-        end, "Blame de la línea")
+        map("n", "<leader>gb", function() gs.blame_line({ full = true }) end, "Blame de la línea")
         map("n", "<leader>ub", gs.toggle_current_line_blame, "Blame en línea")
       end,
     },

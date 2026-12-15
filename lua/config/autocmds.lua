@@ -14,9 +14,7 @@ autocmd({ "FocusGained", "BufEnter", "CursorHold", "TermClose", "TermLeave" }, {
 })
 
 autocmd("TextYankPost", {
-  callback = function()
-    vim.hl.on_yank({ timeout = 150 })
-  end,
+  callback = function() vim.hl.on_yank({ timeout = 150 }) end,
 })
 
 -- Reabre cada archivo en la última línea editada

@@ -1,12 +1,8 @@
 -- Debug. nvim-dap también lee .vscode/launch.json si el proyecto lo tiene.
-local function mason_bin(name)
-  return vim.fn.stdpath("data") .. "/mason/bin/" .. name
-end
+local function mason_bin(name) return vim.fn.stdpath("data") .. "/mason/bin/" .. name end
 
 local function ask_program(subdir)
-  return function()
-    return vim.fn.input("Ejecutable: ", vim.fn.getcwd() .. "/" .. subdir, "file")
-  end
+  return function() return vim.fn.input("Ejecutable: ", vim.fn.getcwd() .. "/" .. subdir, "file") end
 end
 
 local function setup_javascript(dap)
@@ -32,18 +28,14 @@ local function setup_javascript(dap)
       name = "Node: conectar a un proceso",
       type = "pwa-node",
       request = "attach",
-      processId = function()
-        return require("dap.utils").pick_process()
-      end,
+      processId = function() return require("dap.utils").pick_process() end,
       cwd = "${workspaceFolder}",
     },
     {
       name = "Chrome: abrir la app web",
       type = "pwa-chrome",
       request = "launch",
-      url = function()
-        return vim.fn.input("URL: ", "http://localhost:5173")
-      end,
+      url = function() return vim.fn.input("URL: ", "http://localhost:5173") end,
       webRoot = "${workspaceFolder}",
       sourceMaps = true,
     },
@@ -102,17 +94,13 @@ local function setup_kotlin(dap)
       type = "kotlin",
       request = "launch",
       projectRoot = "${workspaceFolder}",
-      mainClass = function()
-        return vim.fn.input("Clase principal: ", "MainKt")
-      end,
+      mainClass = function() return vim.fn.input("Clase principal: ", "MainKt") end,
     },
   }
 end
 
 local function dap_call(method)
-  return function()
-    require("dap")[method]()
-  end
+  return function() require("dap")[method]() end
 end
 
 return {
@@ -147,9 +135,7 @@ return {
       { "<leader>db", dap_call("toggle_breakpoint"), desc = "Punto de interrupción" },
       {
         "<leader>dB",
-        function()
-          require("dap").set_breakpoint(vim.fn.input("Condición: "))
-        end,
+        function() require("dap").set_breakpoint(vim.fn.input("Condición: ")) end,
         desc = "Punto condicional",
       },
       { "<leader>dc", dap_call("continue"), desc = "Iniciar/continuar" },

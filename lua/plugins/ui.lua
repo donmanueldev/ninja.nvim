@@ -76,6 +76,9 @@ return {
           diffview = true,
           gitsigns = true,
           mason = true,
+          neotest = true,
+          render_markdown = true,
+          grug_far = true,
           snacks = { enabled = true },
           which_key = true,
         },
@@ -106,19 +109,20 @@ return {
         { "<leader>a", group = "Claude (IA)", icon = "󰚩" },
         { "<leader>b", group = "Buffers", icon = "\u{f15c}" },
         { "<leader>c", group = "Código", icon = "\u{f121}" },
+        { "<leader>m", group = "Multicursor", icon = "\u{f246}" },
         { "<leader>d", group = "Debug", icon = "\u{f188}" },
         { "<leader>f", group = "Buscar", icon = "\u{f002}" },
         { "<leader>g", group = "Git", icon = "\u{e725}" },
         { "<leader>s", group = "Ventanas", icon = "\u{f2d2}" },
+        { "<leader>S", group = "Sesiones", icon = "\u{f0c7}" },
+        { "<leader>t", group = "Tests", icon = "\u{f0668}" },
         { "<leader>u", group = "Interfaz", icon = "\u{f013}" },
       },
     },
     keys = {
       {
         "<leader>?",
-        function()
-          require("which-key").show({ global = true })
-        end,
+        function() require("which-key").show({ global = true }) end,
         desc = "Ver todos los atajos",
       },
     },
@@ -143,9 +147,7 @@ return {
         lualine_x = {
           {
             function()
-              local names = vim.tbl_map(function(c)
-                return c.name
-              end, vim.lsp.get_clients({ bufnr = 0 }))
+              local names = vim.tbl_map(function(c) return c.name end, vim.lsp.get_clients({ bufnr = 0 }))
               return table.concat(names, " ")
             end,
             icon = "\u{f0ad}",
@@ -170,12 +172,8 @@ return {
           diagnostics = "nvim_lsp",
           indicator = { style = "none" },
           show_buffer_close_icons = false,
-          close_command = function(buf)
-            Snacks.bufdelete(buf)
-          end,
-          right_mouse_command = function(buf)
-            Snacks.bufdelete(buf)
-          end,
+          close_command = function(buf) Snacks.bufdelete(buf) end,
+          right_mouse_command = function(buf) Snacks.bufdelete(buf) end,
           offsets = {
             { filetype = "snacks_layout_box", text = "Archivos", highlight = "Directory", separator = true },
           },
@@ -183,8 +181,8 @@ return {
       }
     end,
     keys = {
-      { "<Tab>", "<Cmd>BufferLineCycleNext<CR>", desc = "Buffer siguiente" },
-      { "<S-Tab>", "<Cmd>BufferLineCyclePrev<CR>", desc = "Buffer anterior" },
+      { "<S-l>", "<Cmd>BufferLineCycleNext<CR>", desc = "Buffer siguiente" },
+      { "<S-h>", "<Cmd>BufferLineCyclePrev<CR>", desc = "Buffer anterior" },
       { "<leader>bp", "<Cmd>BufferLineTogglePin<CR>", desc = "Fijar buffer" },
       { "<leader>bh", "<Cmd>BufferLineCloseLeft<CR>", desc = "Cerrar los de la izquierda" },
       { "<leader>bl", "<Cmd>BufferLineCloseRight<CR>", desc = "Cerrar los de la derecha" },
